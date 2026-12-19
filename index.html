@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoTrack — Smart Energy Intelligence &amp; Savings Platform</title>
+
+  <!-- Google Fonts: Inter for crisp modern SaaS typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN (Zero-Build Setup) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          },
+          colors: {
+            navy: {
+              900: '#0F172A',
+              800: '#1E293B',
+              700: '#334155'
+            },
+            emerald: {
+              500: '#10B981',
+              600: '#059669'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+
+    /* Smooth view transitions */
+    .view-section {
+      display: none;
+      animation: fadeSlideIn 0.2s ease-out;
+    }
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Desktop collapsed sidebar state */
+    @media (min-width: 1024px) {
+      #sidebar.sidebar-collapsed {
+        width: 5rem;
+      }
+      #sidebar.sidebar-collapsed .nav-label,
+      #sidebar.sidebar-collapsed .brand-text,
+      #sidebar.sidebar-collapsed .sidebar-footer-card,
+      #sidebar.sidebar-collapsed .nav-badge {
+        display: none;
+      }
+      #sidebar.sidebar-collapsed .nav-item {
+        justify-content: center;
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+      }
+      #sidebar.sidebar-collapsed .brand-row {
+        justify-content: center;
+      }
+    }
+
+    /* Subtle custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="bg-[#F8FAFC] text-[#0F172A] antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+  <div class="min-h-screen flex">
+    <!-- Mobile/Tablet Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-30 hidden lg:hidden" aria-hidden="true"></div>
+
+    <!-- Collapsible Sidebar Navigation -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-[#0F172A] text-slate-200 flex flex-col shrink-0 transition-all duration-200 -translate-x-full lg:translate-x-0 border-r border-slate-800">
+      <!-- Brand Header -->
+      <div class="h-16 px-4 flex items-center justify-between border-b border-slate-800/80 brand-row">
+        <a href="#dashboard" data-nav="dashboard" class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
+            <i data-lucide="zap" class="w-5 h-5 text-emerald-400"></i>
+          </div>
+          <div class="brand-text truncate">
+            <span class="font-bold text-white tracking-tight text-base block leading-tight">EcoTrack</span>
+            <span class="text-[11px] text-emerald-400 font-medium block">Energy Intelligence</span>
+          </div>
+        </a>
+        <!-- Mobile close button -->
+        <button id="sidebar-close-btn" type="button" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800" aria-label="Close navigation menu">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Navigation Links (All 7 Views) -->
+      <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1" aria-label="Primary Navigation">
+        <p class="nav-label px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Active Modules</p>
+
+        <button type="button" data-nav="dashboard" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors bg-emerald-600 text-white shadow-sm" title="Dashboard">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+          <span class="nav-label truncate">Dashboard</span>
+        </button>
+
+        <button type="button" data-nav="usage-tracker" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 transition-colors" title="Usage Tracker">
+          <i data-lucide="plug-zap" class="w-4 h-4 shrink-0"></i>
+          <span class="nav-label truncate">Usage Tracker</span>
+        </button>
+
+        <button type="button" data-nav="bill-estimator" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 transition-colors" title="Bill Estimator">
+          <i data-lucide="indian-rupee" class="w-4 h-4 shrink-0"></i>
+          <span class="nav-label truncate">Bill Estimator</span>
+        </button>
+
+        <button type="button" data-nav="energy-analytics" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 transition-colors" title="Energy Analytics">
+          <i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0"></i>
+          <span class="nav-label truncate">Energy Analytics</span>
+        </button>
+
+        <div class="pt-4 pb-1">
+          <p class="nav-label px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500">More Modules</p>
+        </div>
+
+        <button type="button" data-nav="what-if-simulator" class="nav-item w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/80 transition-colors" title="What-If Simulator">
+          <span class="flex items-center gap-3 min-w-0">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4 shrink-0"></i>
+            <span class="nav-label truncate">What-If Simulator</span>
+          </span>
+          <span class="nav-badge text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400"
+        </button>
+
+        <button type="button" data-nav="recommendations" class="nav-item w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/80 transition-colors" title="Smart Recommendations">
+          <span class="flex items-center gap-3 min-w-0">
+            <i data-lucide="lightbulb" class="w-4 h-4 shrink-0"></i>
+            <span class="nav-label truncate">Smart Tips</span>
+          </span>
+          <span class="nav-badge text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400"
+        </button>
+
+        <button type="button" data-nav="monthly-reports" class="nav-item w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/80 transition-colors" title="Monthly Reports">
+          <span class="flex items-center gap-3 min-w-0">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4 shrink-0"></i>
+            <span class="nav-label truncate">Monthly Reports</span>
+          </span>
+          <span class="nav-badge text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400"
+        </button>
+      </nav>
+
+      <!-- Cloud Readiness Footer Card -->
+      <div class="p-3 border-t border-slate-800/80">
+        <div class="sidebar-footer-card rounded-xl bg-slate-800/70 border border-slate-700/60 p-3 text-xs">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="font-semibold text-slate-200 flex items-center gap-1.5">
+              <i data-lucide="cloud" class="w-3.5 h-3.5 text-emerald-400"></i>
+              Cloud Architecture
+            </span>
+            <span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[10px] font-medium">Ready</span>
+          </div>
+          <p class="text-slate-400 leading-relaxed">LocalStorage active. Prepared for AWS Cognito + API Gateway + DynamoDB (<code class="text-slate-300">ap-south-1</code>).</p>
+        </div>
+
+        <button id="sidebar-collapse-btn" type="button" class="hidden lg:flex w-full mt-2 items-center justify-center gap-2 py-2 rounded-lg text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800 transition-colors" title="Collapse or expand sidebar">
+          <i data-lucide="panel-left-close" id="collapse-icon" class="w-4 h-4 shrink-0"></i>
+          <span class="nav-label">Collapse Sidebar</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Top Application Header -->
+      <header class="sticky top-0 z-20 h-16 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <!-- Mobile Sidebar Open Button -->
+          <button id="mobile-menu-btn" type="button" class="lg:hidden p-2 -ml-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900" aria-label="Open navigation menu">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 id="header-view-title" class="text-base sm:text-lg font-bold text-[#0F172A] truncate">User Dashboard</h1>
+              <span id="sample-data-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200 shrink-0" title="Pre-populated Indian household demo figures stored locally in your browser. Not connected to live smart-meter hardware.">
+                <i data-lucide="flask-conical" class="w-3 h-3"></i>
+                <span>Sample Demo Data</span>
+              </span>
+            </div>
+            <p id="header-view-subtitle" class="text-xs text-slate-500 hidden sm:block truncate">Monthly electricity overview, slab bill estimate, and top savings insights</p>
+          </div>
+        </div>
+
+        <!-- Header Actions: Login / Demo Mode Toggle -->
+        <div class="flex items-center gap-2.5 shrink-0">
+          <button id="reset-demo-btn" type="button" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 transition-colors" title="Restore default Indian household sample dataset">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span>Reset Demo Data</span>
+          </button>
+
+          <button id="auth-toggle-btn" type="button" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border border-slate-200 bg-white hover:bg-slate-50 text-[#0F172A] shadow-sm transition-colors">
+            <span id="auth-status-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span id="auth-btn-label">Demo Mode</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Views Container -->
+      <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+
+        <!-- =============================================================== -->
+        <!-- VIEW 1: USER DASHBOARD (Phase 1 Complete)                       -->
+        <!-- =============================================================== -->
+        <section id="view-dashboard" data-view="dashboard" class="view-section active space-y-6">
+          <!-- Context & Calculation Basis Bar -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+            <div class="flex items-start sm:items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                <i data-lucide="home" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <p class="text-sm font-semibold text-[#0F172A]" id="dashboard-household-label">2BHK Urban Apartment (Bengaluru) — Aarav Sharma</p>
+                <p class="text-xs text-slate-500">Manual &amp; appliance-estimated tracking (no IoT hardware required). All figures recalculate live from Usage Tracker.</p>
+              </div>
+            </div>
+
+            <!-- Basis Switcher -->
+            <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl self-start sm:self-auto shrink-0" role="group" aria-label="Dashboard calculation basis">
+              <button type="button" data-basis="combined" class="basis-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-[#0F172A] shadow-sm transition-all">All Tracked</button>
+              <button type="button" data-basis="appliances" class="basis-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-[#0F172A] transition-all">Appliances</button>
+              <button type="button" data-basis="logs" class="basis-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-[#0F172A] transition-all">Usage Logs</button>
+            </div>
+          </div>
+
+          <!-- KPI Summary Cards (4 Metrics) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <!-- KPI 1: Total Monthly Consumption -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:border-emerald-200 transition-colors">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Monthly Usage</span>
+                <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                  <i data-lucide="zap" class="w-4 h-4"></i>
+                </span>
+              </div>
+              <div class="flex items-baseline gap-1.5">
+                <span id="kpi-total-kwh" class="text-2xl sm:text-3xl font-bold text-[#0F172A]">0.0</span>
+                <span class="text-sm font-medium text-slate-500">kWh</span>
+              </div>
+              <p id="kpi-total-sub" class="mt-2 text-xs text-slate-500">0 appliances + 0 manual logs</p>
+            </div>
+
+            <!-- KPI 2: Estimated Monthly Bill (₹) -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:border-emerald-200 transition-colors">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Estimated Monthly Bill</span>
+                <span class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+                  <i data-lucide="indian-rupee" class="w-4 h-4"></i>
+                </span>
+              </div>
+              <div class="flex items-baseline gap-1">
+                <span class="text-xl font-semibold text-slate-500">₹</span>
+                <span id="kpi-estimated-bill" class="text-2xl sm:text-3xl font-bold text-[#0F172A]">0</span>
+              </div>
+              <p id="kpi-bill-sub" class="mt-2 text-xs text-slate-500">Illustrative Indian domestic slabs</p>
+            </div>
+
+            <!-- KPI 3: Average Daily Consumption -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:border-emerald-200 transition-colors">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Avg. Daily Usage</span>
+                <span class="w-9 h-9 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center">
+                  <i data-lucide="sun" class="w-4 h-4"></i>
+                </span>
+              </div>
+              <div class="flex items-baseline gap-1.5">
+                <span id="kpi-avg-daily" class="text-2xl sm:text-3xl font-bold text-[#0F172A]">0.00</span>
+                <span class="text-sm font-medium text-slate-500">kWh/day</span>
+              </div>
+              <p class="mt-2 text-xs text-slate-500">Based on 30-day billing cycle</p>
+            </div>
+
+            <!-- KPI 4: Month-over-Month Change -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:border-emerald-200 transition-colors">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Month-over-Month</span>
+                <span id="kpi-mom-icon-wrap" class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                  <i data-lucide="trending-down" class="w-4 h-4"></i>
+                </span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="kpi-mom-change" class="text-2xl sm:text-3xl font-bold text-emerald-600">0.0%</span>
+                <span id="kpi-mom-pill" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700">Saved</span>
+              </div>
+              <p id="kpi-mom-sub" class="mt-2 text-xs text-slate-500">vs 0.0 kWh last month</p>
+            </div>
+          </div>
+
+          <!-- Main Analytics Row: Chart + Quick Top Energy-Saving Insights -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Current vs Previous Month Comparison Chart -->
+            <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                <div>
+                  <h2 class="text-base font-bold text-[#0F172A]">Current Month vs. Previous Month</h2>
+                  <p class="text-xs text-slate-500 mt-0.5">Weekly consumption comparison (kWh) — updates immediately when you edit tracker entries</p>
+                </div>
+
+                <!-- Bar / Line Chart Toggle -->
+                <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl self-start sm:self-auto" role="group" aria-label="Chart type toggle">
+                  <button type="button" data-chart-type="bar" class="chart-type-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-[#0F172A] shadow-sm transition-all">
+                    <i data-lucide="bar-chart-2" class="w-3.5 h-3.5"></i>
+                    <span>Bar</span>
+                  </button>
+                  <button type="button" data-chart-type="line" class="chart-type-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-[#0F172A] transition-all">
+                    <i data-lucide="line-chart" class="w-3.5 h-3.5"></i>
+                    <span>Line</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="relative h-72 sm:h-80 w-full">
+                <canvas id="monthlyComparisonChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Quick Top Energy-Saving Insights Card -->
+            <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-4">
+                  <h2 class="text-base font-bold text-[#0F172A] flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                      <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    </span>
+                    Top Energy-Saving Insights
+                  </h2>
+                </div>
+
+                <div id="top-insight-content" class="space-y-4">
+                  <!-- Populated dynamically by js/app.js -->
+                </div>
+              </div>
+
+              <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                <button type="button" data-nav="usage-tracker" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#059669] hover:bg-emerald-700 text-white transition-colors shadow-sm">
+                  <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                  <span>Log Usage or Edit Appliances</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Transparent Tariff & Formula Reference -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+              <h3 class="text-sm font-bold text-[#0F172A] flex items-center gap-2">
+                <i data-lucide="calculator" class="w-4 h-4 text-emerald-600"></i>
+                Transparent Calculation Breakdown
+              </h3>
+              <span class="text-xs text-slate-500">Formula: <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">(Watts × Hours × Qty) / 1000</code></span>
+            </div>
+            <div id="slab-breakdown-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+              <!-- Populated dynamically by js/app.js -->
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- VIEW 2: ELECTRICITY USAGE TRACKER (Phase 1 Complete)            -->
+        <!-- =============================================================== -->
+        <section id="view-usage-tracker" data-view="usage-tracker" class="view-section space-y-6">
+          <!-- Tracker Live Mini-Stats -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <p class="text-xs text-slate-500 font-medium">Tracked Appliances</p>
+              <p id="tracker-stat-appliances" class="text-xl font-bold text-[#0F172A] mt-1">0</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <p class="text-xs text-slate-500 font-medium">Appliance Load / Mo</p>
+              <p id="tracker-stat-app-kwh" class="text-xl font-bold text-emerald-600 mt-1">0.0 kWh</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <p class="text-xs text-slate-500 font-medium">Direct Usage Logs / Mo</p>
+              <p id="tracker-stat-log-kwh" class="text-xl font-bold text-[#0F172A] mt-1">0.0 kWh</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <p class="text-xs text-slate-500 font-medium">Combined Monthly Total</p>
+              <p id="tracker-stat-total-kwh" class="text-xl font-bold text-[#0F172A] mt-1">0.0 kWh</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+            <!-- Left Column: Input Form Card (Appliance OR Usage Log) -->
+            <div class="xl:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+              <!-- Mode Tabs -->
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <h2 id="form-card-heading" class="text-base font-bold text-[#0F172A]">Add Electricity Entry</h2>
+                <span id="editing-mode-pill" class="hidden px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Editing Mode</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl mb-5" role="tablist">
+                <button id="tab-appliance-btn" type="button" data-entry-tab="appliance" class="entry-tab-btn py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold bg-white text-[#0F172A] shadow-sm transition-all flex items-center justify-center gap-1.5">
+                  <i data-lucide="cpu" class="w-4 h-4 text-emerald-600"></i>
+                  <span>Add Appliance</span>
+                </button>
+                <button id="tab-log-btn" type="button" data-entry-tab="usage-log" class="entry-tab-btn py-2 px-3 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-[#0F172A] transition-all flex items-center justify-center gap-1.5">
+                  <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+                  <span>Log Usage (kWh)</span>
+                </button>
+              </div>
+
+              <!-- Form A: Appliance Calculator -->
+              <form id="appliance-form" class="space-y-4" novalidate>
+                <input type="hidden" id="app-edit-id" value="" />
+
+                <div>
+                  <label for="app-preset" class="block text-xs font-semibold text-slate-700 mb-1">Indian Appliance Preset (Optional)</label>
+                  <select id="app-preset" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+                    <option value="">-- Choose preset or enter custom below --</option>
+                  </select>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="app-name" class="block text-xs font-semibold text-slate-700 mb-1">Appliance Name <span class="text-rose-500">*</span></label>
+                    <input id="app-name" type="text" placeholder="e.g., Split AC 1.5 Ton" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" required />
+                  </div>
+                  <div>
+                    <label for="app-category" class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
+                    <select id="app-category" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                      <option value="Cooling">Cooling</option>
+                      <option value="Heating">Heating</option>
+                      <option value="Kitchen">Kitchen</option>
+                      <option value="Laundry">Laundry</option>
+                      <option value="Lighting">Lighting</option>
+                      <option value="Electronics">Electronics</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3">
+                  <div>
+                    <label for="app-watts" class="block text-xs font-semibold text-slate-700 mb-1">Wattage (W) <span class="text-rose-500">*</span></label>
+                    <input id="app-watts" type="number" min="1" max="15000" step="1" placeholder="1500" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" required />
+                  </div>
+                  <div>
+                    <label for="app-qty" class="block text-xs font-semibold text-slate-700 mb-1">Quantity <span class="text-rose-500">*</span></label>
+                    <input id="app-qty" type="number" min="1" max="50" step="1" value="1" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" required />
+                  </div>
+                  <div>
+                    <label for="app-hours" class="block text-xs font-semibold text-slate-700 mb-1">Hours / Day <span class="text-rose-500">*</span></label>
+                    <input id="app-hours" type="number" min="0.1" max="24" step="0.1" placeholder="4" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" required />
+                  </div>
+                </div>
+
+                <div>
+                  <label for="app-notes" class="block text-xs font-semibold text-slate-700 mb-1">Notes (Optional)</label>
+                  <input id="app-notes" type="text" placeholder="e.g., Bedroom AC set at 25°C" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+
+                <!-- Transparent Live Formula Preview -->
+                <div class="rounded-xl bg-emerald-50/70 border border-emerald-200 p-3.5 space-y-1.5">
+                  <div class="flex items-center justify-between text-xs font-semibold text-emerald-900">
+                    <span>Live Formula Preview</span>
+                    <span class="font-mono text-[11px] text-emerald-700">(W × Hrs × Qty) / 1000</span>
+                  </div>
+                  <p id="app-formula-preview" class="text-xs text-emerald-800">Enter wattage, quantity, and daily hours to preview kWh.</p>
+                  <div class="grid grid-cols-2 gap-2 pt-1">
+                    <div class="bg-white/80 rounded-lg px-2.5 py-1.5 border border-emerald-100">
+                      <span class="text-[11px] text-slate-500 block">Daily Usage</span>
+                      <span id="app-preview-daily" class="text-sm font-bold text-[#0F172A]">0.00 kWh</span>
+                    </div>
+                    <div class="bg-white/80 rounded-lg px-2.5 py-1.5 border border-emerald-100">
+                      <span class="text-[11px] text-slate-500 block">Monthly (30 days)</span>
+                      <span id="app-preview-monthly" class="text-sm font-bold text-emerald-700">0.00 kWh</span>
+                    </div>
+                  </div>
+                </div>
+
+                <p id="app-form-error" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
+
+                <div class="flex items-center gap-2 pt-1">
+                  <button id="app-submit-btn" type="submit" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#10B981] hover:bg-[#059669] text-white transition-colors shadow-sm">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Add Appliance</span>
+                  </button>
+                  <button id="app-cancel-edit-btn" type="button" class="hidden px-4 py-2.5 rounded-xl text-sm font-medium border border-slate-200 text-slate-600 hover:bg-slate-50">
+                    Cancel
+                  </button>
+                </div>
+              </form>
+
+              <!-- Form B: Direct Daily or Monthly Usage Log -->
+              <form id="usage-log-form" class="hidden space-y-4" novalidate>
+                <input type="hidden" id="log-edit-id" value="" />
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label for="log-period" class="block text-xs font-semibold text-slate-700 mb-1">Log Period</label>
+                    <select id="log-period" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                      <option value="daily">Daily Reading</option>
+                      <option value="monthly">Monthly Reading</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="log-date" class="block text-xs font-semibold text-slate-700 mb-1">Date <span class="text-rose-500">*</span></label>
+                    <input id="log-date" type="date" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" required />
+                  </div>
+                </div>
+
+                <div>
+                  <label for="log-label" class="block text-xs font-semibold text-slate-700 mb-1">Description / Source <span class="text-rose-500">*</span></label>
+                  <input id="log-label" type="text" placeholder="e.g., Hostel Sub-meter or Extra Weekend Usage" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" required />
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label for="log-kwh" class="block text-xs font-semibold text-slate-700 mb-1">Energy Used (kWh) <span class="text-rose-500">*</span></label>
+                    <input id="log-kwh" type="number" min="0.1" max="5000" step="0.1" placeholder="12.5" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" required />
+                  </div>
+                  <div>
+                    <label for="log-category" class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
+                    <select id="log-category" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                      <option value="Meter Log">Meter Log</option>
+                      <option value="Community Share">Community Share</option>
+                      <option value="Heating">Heating</option>
+                      <option value="Cooling">Cooling</option>
+                      <option value="Miscellaneous">Miscellaneous</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label for="log-notes" class="block text-xs font-semibold text-slate-700 mb-1">Notes (Optional)</label>
+                  <input id="log-notes" type="text" placeholder="e.g., Logged from apartment sub-meter" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+
+                <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-600">
+                  <span class="font-semibold text-[#0F172A]">Dashboard Impact:</span>
+                  <span id="log-impact-preview">Daily logs add directly to that week's chart bar and your current month total.</span>
+                </div>
+
+                <p id="log-form-error" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
+
+                <div class="flex items-center gap-2 pt-1">
+                  <button id="log-submit-btn" type="submit" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#10B981] hover:bg-[#059669] text-white transition-colors shadow-sm">
+                    <i data-lucide="save" class="w-4 h-4"></i>
+                    <span>Save Usage Log</span>
+                  </button>
+                  <button id="log-cancel-edit-btn" type="button" class="hidden px-4 py-2.5 rounded-xl text-sm font-medium border border-slate-200 text-slate-600 hover:bg-slate-50">
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Right Column: Interactive History & Appliance Table -->
+            <div class="xl:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                <div>
+                  <h2 class="text-base font-bold text-[#0F172A]">Appliance &amp; Usage History</h2>
+                  <p class="text-xs text-slate-500">Edit or delete any entry to recalculate Dashboard KPIs &amp; charts instantly</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button id="tracker-clear-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 transition-colors">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    <span>Clear All</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Search & Filters -->
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 mb-4">
+                <div class="sm:col-span-5 relative">
+                  <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                  <input id="history-search" type="search" placeholder="Search appliance, log, notes..." class="w-full rounded-xl border border-slate-200 pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div class="sm:col-span-3">
+                  <select id="history-filter-type" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <option value="all">All Types</option>
+                    <option value="appliance">Appliances</option>
+                    <option value="daily">Daily Logs</option>
+                    <option value="monthly">Monthly Logs</option>
+                  </select>
+                </div>
+                <div class="sm:col-span-4">
+                  <select id="history-filter-category" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <option value="all">All Categories</option>
+                    <option value="Cooling">Cooling</option>
+                    <option value="Heating">Heating</option>
+                    <option value="Kitchen">Kitchen</option>
+                    <option value="Laundry">Laundry</option>
+                    <option value="Lighting">Lighting</option>
+                    <option value="Electronics">Electronics</option>
+                    <option value="Meter Log">Meter Log</option>
+                    <option value="Community Share">Community Share</option>
+                    <option value="Miscellaneous">Miscellaneous</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Table -->
+              <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                      <th class="py-3 px-4">Item / Source</th>
+                      <th class="py-3 px-3">Details</th>
+                      <th class="py-3 px-3 text-right">Daily kWh</th>
+                      <th class="py-3 px-3 text-right">Monthly kWh</th>
+                      <th class="py-3 px-4 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="history-table-body" class="divide-y divide-slate-100 text-sm">
+                    <!-- Populated dynamically by js/app.js -->
+                  </tbody>
+                </table>
+              </div>
+
+              <div id="history-empty-state" class="hidden text-center py-10 px-4">
+                <div class="w-11 h-11 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                  <i data-lucide="inbox" class="w-5 h-5"></i>
+                </div>
+                <p class="text-sm font-semibold text-[#0F172A]">No matching entries found</p>
+                <p class="text-xs text-slate-500 mt-1">Adjust your search filters, add a new appliance/log, or restore demo data.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- VIEW 3: INDIAN ELECTRICITY BILL ESTIMATOR (Phase 2 Complete)    -->
+        <!-- =============================================================== -->
+        <section id="view-bill-estimator" data-view="bill-estimator" class="view-section space-y-6">
+          <!-- Mode & Quick Load Header -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-[#0F172A]">Indian Electricity Bill Estimator</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Compare custom flat-rate tariffs or customize progressive Indian domestic slab rates by state.</p>
+            </div>
+
+            <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl self-start md:self-auto shrink-0" role="tablist" aria-label="Billing calculation mode">
+              <button type="button" data-bill-mode="telescopic" class="bill-mode-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-[#0F172A] shadow-sm transition-all">
+                Indian Telescopic Slab
+              </button>
+              <button type="button" data-bill-mode="flat" class="bill-mode-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-[#0F172A] transition-all">
+                Custom Flat Rate
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+            <!-- Left Column: Tariff & Units Configuration Form -->
+            <form id="bill-estimator-form" class="xl:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5" novalidate>
+              <!-- Units Input + Load Tracked Usage CTA -->
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                  <label for="bill-units" class="text-xs font-semibold text-slate-700">Total Monthly Consumption (kWh / Units) <span class="text-rose-500">*</span></label>
+                  <button id="bill-load-tracked-btn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition-colors">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                    <span>Load My Current Tracked Usage</span>
+                  </button>
+                </div>
+                <div class="relative">
+                  <input id="bill-units" type="number" min="0" max="50000" step="0.1" placeholder="e.g., 343.6" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 pr-14 text-sm font-semibold text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-emerald-500" required />
+                  <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">kWh</span>
+                </div>
+                <p id="bill-tracked-hint" class="text-[11px] text-slate-500 mt-1">Current tracked monthly total: 0.0 kWh</p>
+              </div>
+
+              <!-- Telescopic Slab Mode Panel -->
+              <div id="bill-telescopic-panel" class="space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                  <div class="flex-1">
+                    <label for="bill-state-preset" class="block text-xs font-semibold text-slate-700 mb-1">State / Reference Preset</label>
+                    <select id="bill-state-preset" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+                      <!-- Populated from SampleData.STATE_TARIFF_PRESETS -->
+                    </select>
+                  </div>
+                  <button id="bill-reset-slabs-btn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium border border-slate-200 text-slate-600 hover:bg-slate-50 shrink-0">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    <span>Reset Default Slabs</span>
+                  </button>
+                </div>
+
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold text-slate-700">Editable Slab Rates (₹ / kWh)</span>
+                    <span class="text-[11px] text-slate-400">Customize for your state DISCOM</span>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                      <label for="slab-rate-0" class="block text-[11px] font-semibold text-slate-500 mb-1">0 – 100 units (₹/kWh)</label>
+                      <input id="slab-rate-0" type="number" min="0" max="100" step="0.05" value="4.50" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" required />
+                    </div>
+                    <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                      <label for="slab-rate-1" class="block text-[11px] font-semibold text-slate-500 mb-1">101 – 300 units (₹/kWh)</label>
+                      <input id="slab-rate-1" type="number" min="0" max="100" step="0.05" value="7.00" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" required />
+                    </div>
+                    <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                      <label for="slab-rate-2" class="block text-[11px] font-semibold text-slate-500 mb-1">301 – 500 units (₹/kWh)</label>
+                      <input id="slab-rate-2" type="number" min="0" max="100" step="0.05" value="9.50" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" required />
+                    </div>
+                    <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                      <label for="slab-rate-3" class="block text-[11px] font-semibold text-slate-500 mb-1">500+ units (₹/kWh)</label>
+                      <input id="slab-rate-3" type="number" min="0" max="100" step="0.05" value="11.00" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" required />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="bill-tel-fixed" class="block text-xs font-semibold text-slate-700 mb-1">Fixed Meter / Demand Charge (₹)</label>
+                    <input id="bill-tel-fixed" type="number" min="0" max="10000" step="1" value="110" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" required />
+                  </div>
+                  <div>
+                    <label for="bill-tel-duty" class="block text-xs font-semibold text-slate-700 mb-1">Electricity Duty / Tax (%)</label>
+                    <input id="bill-tel-duty" type="number" min="0" max="50" step="0.5" value="5" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" required />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Custom Flat Rate Mode Panel -->
+              <div id="bill-flat-panel" class="hidden space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label for="bill-flat-rate" class="block text-xs font-semibold text-slate-700 mb-1">Tariff per Unit (₹/kWh) <span class="text-rose-500">*</span></label>
+                    <input id="bill-flat-rate" type="number" min="0" max="100" step="0.05" value="6.50" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" required />
+                  </div>
+                  <div>
+                    <label for="bill-flat-fixed" class="block text-xs font-semibold text-slate-700 mb-1">Fixed Charges (₹)</label>
+                    <input id="bill-flat-fixed" type="number" min="0" max="10000" step="1" value="100" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" required />
+                  </div>
+                  <div>
+                    <label for="bill-flat-duty" class="block text-xs font-semibold text-slate-700 mb-1">Electricity Duty (%)</label>
+                    <input id="bill-flat-duty" type="number" min="0" max="50" step="0.5" value="0" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" required />
+                  </div>
+                </div>
+                <p class="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-xl p-3">
+                  Useful for hostel rooms, PG accommodations, or society sub-meters billed at a uniform flat rate per unit.
+                </p>
+              </div>
+
+              <p id="bill-form-error" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
+
+              <button type="submit" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#10B981] hover:bg-[#059669] text-white transition-colors shadow-sm">
+                <i data-lucide="calculator" class="w-4 h-4"></i>
+                <span>Calculate Estimated Bill</span>
+              </button>
+            </form>
+
+            <!-- Right Column: Step-by-Step Itemized Bill Breakdown -->
+            <div class="xl:col-span-6 space-y-4">
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+                <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+                  <div>
+                    <span id="bill-output-mode-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 mb-2">
+                      Indian Telescopic Slab Mode
+                    </span>
+                    <h3 class="text-base font-bold text-[#0F172A]">Itemized Bill Statement</h3>
+                    <p id="bill-output-units-label" class="text-xs text-slate-500 mt-0.5">0.0 units billed</p>
+                  </div>
+                  <div class="text-left sm:text-right">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">Estimated Total</span>
+                    <span id="bill-output-total" class="text-3xl font-bold text-[#0F172A]">₹0</span>
+                    <span id="bill-output-effective" class="text-xs font-medium text-emerald-700 block mt-0.5">₹0.00 / unit effective</span>
+                  </div>
+                </div>
+
+                <!-- Step-by-step Table -->
+                <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                  <table class="w-full text-left border-collapse">
+                    <thead>
+                      <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                        <th class="py-2.5 px-3.5">Charge Component</th>
+                        <th class="py-2.5 px-3 text-right">Units / Base</th>
+                        <th class="py-2.5 px-3 text-right">Rate</th>
+                        <th class="py-2.5 px-3.5 text-right">Amount (₹)</th>
+                      </tr>
+                    </thead>
+                    <tbody id="bill-breakdown-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                      <!-- Populated dynamically by js/app.js -->
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- Summary Totals -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                  <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                    <span class="text-slate-500 block">Energy Charges</span>
+                    <span id="bill-summary-energy" class="text-sm font-bold text-[#0F172A] mt-0.5 block">₹0.00</span>
+                  </div>
+                  <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                    <span class="text-slate-500 block">Fixed Charges</span>
+                    <span id="bill-summary-fixed" class="text-sm font-bold text-[#0F172A] mt-0.5 block">₹0.00</span>
+                  </div>
+                  <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                    <span class="text-slate-500 block">Electricity Duty</span>
+                    <span id="bill-summary-duty" class="text-sm font-bold text-[#0F172A] mt-0.5 block">₹0.00</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Prominent Educational Disclaimer -->
+              <div class="rounded-2xl bg-amber-50 border border-amber-200 p-4 flex items-start gap-3">
+                <i data-lucide="info" class="w-5 h-5 text-amber-700 shrink-0 mt-0.5"></i>
+                <p class="text-xs text-amber-900 leading-relaxed font-medium">
+                  Note: This is an educational estimate based on entered tariffs and does not replace your official electricity board bill.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- VIEW 4: ENERGY ANALYTICS (Phase 2 Complete)                     -->
+        <!-- =============================================================== -->
+        <section id="view-energy-analytics" data-view="energy-analytics" class="view-section space-y-6">
+          <!-- Controls & Rolling Threshold Summary -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-[#0F172A]">Energy Analytics &amp; Spike Detection</h2>
+              <p id="analytics-rolling-summary" class="text-xs text-slate-500 mt-0.5">Rolling daily avg: 0.00 kWh/day • Spike alert threshold (&gt;25%): 0.00 kWh/day</p>
+            </div>
+
+            <!-- Timeframe Toggles: Daily / Weekly / Monthly -->
+            <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl self-start lg:self-auto shrink-0" role="group" aria-label="Analytics timeframe">
+              <button type="button" data-analytics-timeframe="daily" class="analytics-tf-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-[#0F172A] shadow-sm transition-all">Daily</button>
+              <button type="button" data-analytics-timeframe="weekly" class="analytics-tf-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-[#0F172A] transition-all">Weekly</button>
+              <button type="button" data-analytics-timeframe="monthly" class="analytics-tf-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-[#0F172A] transition-all">Monthly</button>
+            </div>
+          </div>
+
+          <!-- Charts Row -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Consumption Trend + Historical Comparison Overlay -->
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col">
+              <div class="mb-4">
+                <h3 id="analytics-trend-title" class="text-base font-bold text-[#0F172A]">Daily Consumption Trend (kWh)</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Tracked usage overlaid with historical baseline comparison</p>
+              </div>
+              <div class="relative h-72 sm:h-80 w-full">
+                <canvas id="analyticsTrendChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Appliance-Wise Energy Share (Doughnut / Bar Toggle) -->
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col">
+              <div class="flex items-start justify-between gap-2 mb-4">
+                <div>
+                  <h3 class="text-base font-bold text-[#0F172A]">Appliance Energy Share</h3>
+                  <p id="analytics-share-subtitle" class="text-xs text-slate-500 mt-0.5">Share of monthly appliance load (kWh)</p>
+                </div>
+                <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl shrink-0" role="group" aria-label="Share chart type">
+                  <button type="button" data-share-chart="doughnut" class="share-chart-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-[#0F172A] shadow-sm transition-all">Doughnut</button>
+                  <button type="button" data-share-chart="bar" class="share-chart-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-[#0F172A] transition-all">Bar</button>
+                </div>
+              </div>
+              <div id="analytics-share-canvas-wrap" class="relative h-72 sm:h-80 w-full">
+                <canvas id="analyticsShareChart"></canvas>
+              </div>
+              <div id="analytics-share-empty" class="hidden flex-1 flex flex-col items-center justify-center text-center py-8">
+                <p class="text-sm font-semibold text-[#0F172A]">No Appliances Added Yet</p>
+                <p class="text-xs text-slate-500 mt-1 max-w-xs">Add appliances in the Usage Tracker to visualize appliance-level kWh share.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Insights Panels Row: Peak Periods + Unusual Usage Detection -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Panel 1: Peak / Highest Consumption Periods -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-base font-bold text-[#0F172A] flex items-center gap-2">
+                  <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                    <i data-lucide="activity" class="w-4 h-4"></i>
+                  </span>
+                  Peak Consumption Periods
+                </h3>
+                <span class="text-[11px] font-medium text-slate-500">Schedule &amp; log derived</span>
+              </div>
+              <div id="analytics-peak-content" class="space-y-3">
+                <!-- Populated dynamically by js/app.js -->
+              </div>
+            </div>
+
+            <!-- Panel 2: Unusual Usage Detection (>25% above rolling daily avg) -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-base font-bold text-[#0F172A] flex items-center gap-2">
+                  <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                    <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                  </span>
+                  Unusual Usage Detection
+                </h3>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">&gt;25% vs Rolling Avg</span>
+              </div>
+              <div id="analytics-spikes-content" class="space-y-3">
+                <!-- Populated dynamically by js/app.js -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-what-if-simulator" data-view="what-if-simulator" class="view-section">
+          <div class="bg-white rounded-2xl border border-slate-200 p-8 max-w-3xl mx-auto text-center shadow-sm">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 mb-4">Phase 2 Roadmap</span>
+            <h2 class="text-2xl font-bold text-[#0F172A]">What-If Savings Simulator</h2>
+            <p class="text-sm text-slate-600 mt-2 max-w-xl mx-auto">Interactive sliders to model savings from upgrading to 5-Star inverter ACs, BLDC fans, raising AC temperature by 2°C, or shifting geyser timers.</p>
+            <div class="mt-6 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
+              Current baseline: <strong class="text-[#0F172A] placeholder-live-kwh">0.0 kWh/month</strong>.
+            </div>
+            <div class="mt-6 flex justify-center gap-3">
+              <button type="button" data-nav="dashboard" class="px-4 py-2 rounded-xl text-sm font-semibold bg-[#0F172A] text-white hover:bg-slate-800">Back to Dashboard</button>
+              <button type="button" data-nav="usage-tracker" class="px-4 py-2 rounded-xl text-sm font-semibold border border-slate-200 text-slate-700 hover:bg-slate-50">Open Usage Tracker</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-recommendations" data-view="recommendations" class="view-section">
+          <div class="bg-white rounded-2xl border border-slate-200 p-8 max-w-3xl mx-auto text-center shadow-sm">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 mb-4">Phase 2 Roadmap</span>
+            <h2 class="text-2xl font-bold text-[#0F172A]">Smart Energy Recommendations</h2>
+            <p class="text-sm text-slate-600 mt-2 max-w-xl mx-auto">Personalized, rule-based action checklists ranked by rupee savings and payback period for rented rooms, hostels, and residential societies.</p>
+            <div class="mt-6 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
+              Phase 1 already surfaces your highest-consuming appliance insight on the Dashboard.
+            </div>
+            <div class="mt-6 flex justify-center gap-3">
+              <button type="button" data-nav="dashboard" class="px-4 py-2 rounded-xl text-sm font-semibold bg-[#0F172A] text-white hover:bg-slate-800">Back to Dashboard</button>
+              <button type="button" data-nav="usage-tracker" class="px-4 py-2 rounded-xl text-sm font-semibold border border-slate-200 text-slate-700 hover:bg-slate-50">Open Usage Tracker</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-monthly-reports" data-view="monthly-reports" class="view-section">
+          <div class="bg-white rounded-2xl border border-slate-200 p-8 max-w-3xl mx-auto text-center shadow-sm">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 mb-4">Phase 2 Roadmap</span>
+            <h2 class="text-2xl font-bold text-[#0F172A]">Monthly Carbon &amp; Cost Reports</h2>
+            <p class="text-sm text-slate-600 mt-2 max-w-xl mx-auto">Exportable CSV/PDF monthly energy statements, roommate/society bill split summaries, and estimated CO₂ footprint metrics (0.82 kg CO₂/kWh India grid factor).</p>
+            <div class="mt-6 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
+              Cloud archive will sync directly to Amazon S3 / DynamoDB in the production tier.
+            </div>
+            <div class="mt-6 flex justify-center gap-3">
+              <button type="button" data-nav="dashboard" class="px-4 py-2 rounded-xl text-sm font-semibold bg-[#0F172A] text-white hover:bg-slate-800">Back to Dashboard</button>
+              <button type="button" data-nav="usage-tracker" class="px-4 py-2 rounded-xl text-sm font-semibold border border-slate-200 text-slate-700 hover:bg-slate-50">Open Usage Tracker</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Login / Demo Mode & Cloud Readiness Modal -->
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-6 space-y-5">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 id="auth-modal-title" class="text-lg font-bold text-[#0F172A]">Account &amp; Cloud Readiness</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Switch between Demo Mode and AWS Cognito Preview</p>
+        </div>
+        <button id="auth-modal-close" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100" aria-label="Close modal">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Current AWS Config Status Box -->
+      <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-xs space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="font-semibold text-[#0F172A]">Active Storage Layer</span>
+          <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-medium">Browser localStorage</span>
+        </div>
+        <p class="text-slate-600">AWS Target Region: <code class="text-[#0F172A] font-medium">ap-south-1</code> • Tables: <code class="text-[#0F172A]">EcoTrack_Appliances</code>, <code class="text-[#0F172A]">EcoTrack_UsageLogs</code></p>
+      </div>
+
+      <!-- Quick Mode Toggle -->
+      <form id="auth-preview-form" class="space-y-3">
+        <div>
+          <label for="auth-name" class="block text-xs font-semibold text-slate-700 mb-1">Resident / Student Name</label>
+          <input id="auth-name" type="text" placeholder="Priya Nair" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label for="auth-email" class="block text-xs font-semibold text-slate-700 mb-1">Email (Cognito Preview)</label>
+          <input id="auth-email" type="email" placeholder="priya@example.in" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label for="auth-household" class="block text-xs font-semibold text-slate-700 mb-1">Household / Room Profile</label>
+          <input id="auth-household" type="text" placeholder="Hostel Room 204 / 2BHK Pune" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2 pt-2">
+          <button type="submit" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#10B981] hover:bg-[#059669] text-white transition-colors">
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            <span>Sign In (Cloud Preview)</span>
+          </button>
+          <button id="switch-demo-btn" type="button" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors">
+            <i data-lucide="flask-conical" class="w-4 h-4"></i>
+            <span>Use Demo Mode</span>
+          </button>
+        </div>
+      </form>
+
+      <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+        <span class="text-slate-500">Need fresh Indian sample figures?</span>
+        <button id="modal-reset-demo-btn" type="button" class="font-semibold text-emerald-700 hover:text-emerald-800">Reset Sample Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- Modular Vanilla JS (Classic script order supports file:// zero-build execution without CORS errors) -->
+  <script src="js/awsConfig.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/storageService.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
