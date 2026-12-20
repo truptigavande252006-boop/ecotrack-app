@@ -18,6 +18,158 @@
     Charts
   } = window.EcoTrack;
 
+  const LANG_STORAGE_KEY = 'ecotrack_language_v1';
+
+  const I18N_DICTIONARY = {
+    en: {
+      'nav.groupCore': 'Core Modules',
+      'nav.groupInsights': 'Planning & Reports',
+      'nav.dashboard': 'Dashboard',
+      'nav.usageTracker': 'Usage Tracker',
+      'nav.billEstimator': 'Bill Estimator',
+      'nav.energyAnalytics': 'Energy Analytics',
+      'nav.whatIfSimulator': 'What-If Simulator',
+      'nav.recommendations': 'Smart Tips',
+      'nav.monthlyReports': 'Monthly Reports',
+      'sidebar.cloudArch': 'Cloud Architecture',
+      'sidebar.collapse': 'Collapse Sidebar',
+      'dash.basisAll': 'All Tracked',
+      'dash.basisAppliances': 'Appliances',
+      'dash.basisLogs': 'Usage Logs',
+      'dash.kpiTotalTitle': 'Total Monthly Usage',
+      'dash.kpiBillTitle': 'Estimated Monthly Bill',
+      'dash.kpiAvgTitle': 'Avg. Daily Usage',
+      'dash.kpiMomTitle': 'Month-over-Month',
+      'dash.chartHeading': 'Current Month vs. Previous Month',
+      'dash.insightsHeading': 'Top Energy-Saving Insights',
+      'dash.breakdownHeading': 'Transparent Calculation Breakdown',
+      'tracker.formHeading': 'Add Electricity Entry',
+      'tracker.historyHeading': 'Appliance & Usage History',
+      'bill.heading': 'Indian Electricity Bill Estimator',
+      'bill.statementHeading': 'Itemized Bill Statement',
+      'analytics.heading': 'Energy Analytics & Spike Detection',
+      'analytics.trendHeading': 'Daily Consumption Trend (kWh)',
+      'analytics.shareHeading': 'Appliance Energy Share',
+      'analytics.peakHeading': 'Peak Consumption Periods',
+      'analytics.spikesHeading': 'Unusual Usage Detection',
+      'sim.heading': 'What-If Savings Simulator',
+      'tips.heading': 'Smart Energy Recommendations',
+      'reports.heading': 'Monthly Energy Report',
+      'view.dashboard.title': 'User Dashboard',
+      'view.dashboard.subtitle': 'Monthly electricity overview, slab bill estimate, and top savings insights',
+      'view.usage-tracker.title': 'Electricity Usage Tracker',
+      'view.usage-tracker.subtitle': 'Log daily/monthly meter usage or manage Indian household appliances',
+      'view.bill-estimator.title': 'Indian Electricity Bill Estimator',
+      'view.bill-estimator.subtitle': 'Calculate estimated monthly bills using telescopic slabs or custom flat rates',
+      'view.energy-analytics.title': 'Energy Analytics',
+      'view.energy-analytics.subtitle': 'Consumption trends, appliance energy share, peak periods, and spike detection',
+      'view.what-if-simulator.title': 'What-If Savings Simulator',
+      'view.what-if-simulator.subtitle': 'Adjust appliance hours and standby loads to preview monthly kWh and ₹ savings',
+      'view.recommendations.title': 'Smart Recommendations',
+      'view.recommendations.subtitle': 'Actionable energy-saving checklists ranked by ₹ impact for Indian homes',
+      'view.monthly-reports.title': 'Monthly Reports',
+      'view.monthly-reports.subtitle': 'Monthly energy consumption summary, estimated bill, and print-ready PDF view'
+    },
+    hi: {
+      'nav.groupCore': 'मुख्य मॉड्यूल',
+      'nav.groupInsights': 'योजना और रिपोर्ट',
+      'nav.dashboard': 'डैशबोर्ड',
+      'nav.usageTracker': 'खपत ट्रैकर',
+      'nav.billEstimator': 'बिल अनुमानक',
+      'nav.energyAnalytics': 'ऊर्जा विश्लेषण',
+      'nav.whatIfSimulator': 'बचत सिम्युलेटर',
+      'nav.recommendations': 'स्मार्ट सुझाव',
+      'nav.monthlyReports': 'मासिक रिपोर्ट',
+      'sidebar.cloudArch': 'क्लाउड आर्किटेक्चर',
+      'sidebar.collapse': 'साइडबार छोटा करें',
+      'dash.basisAll': 'कुल डेटा',
+      'dash.basisAppliances': 'उपकरण',
+      'dash.basisLogs': 'मीटर लॉग',
+      'dash.kpiTotalTitle': 'कुल मासिक खपत',
+      'dash.kpiBillTitle': 'अनुमानित मासिक बिल',
+      'dash.kpiAvgTitle': 'औसत दैनिक खपत',
+      'dash.kpiMomTitle': 'माह-दर-माह बदलाव',
+      'dash.chartHeading': 'वर्तमान माह बनाम पिछला माह',
+      'dash.insightsHeading': 'प्रमुख ऊर्जा बचत सुझाव',
+      'dash.breakdownHeading': 'पारदर्शी गणना विवरण',
+      'tracker.formHeading': 'बिजली खपत जोड़ें',
+      'tracker.historyHeading': 'उपकरण और खपत इतिहास',
+      'bill.heading': 'भारतीय बिजली बिल अनुमानक',
+      'bill.statementHeading': 'विस्तृत बिल विवरण',
+      'analytics.heading': 'ऊर्जा विश्लेषण और स्पाइक पहचान',
+      'analytics.trendHeading': 'दैनिक खपत रुझान (kWh)',
+      'analytics.shareHeading': 'उपकरण-वार ऊर्जा हिस्सा',
+      'analytics.peakHeading': 'अधिकतम खपत अवधि',
+      'analytics.spikesHeading': 'असामान्य खपत पहचान',
+      'sim.heading': 'व्हाट-इफ बचत सिम्युलेटर',
+      'tips.heading': 'स्मार्ट ऊर्जा सुझाव',
+      'reports.heading': 'मासिक ऊर्जा रिपोर्ट',
+      'view.dashboard.title': 'यूज़र डैशबोर्ड',
+      'view.dashboard.subtitle': 'मासिक बिजली खपत, स्लैब बिल अनुमान और प्रमुख बचत सुझाव',
+      'view.usage-tracker.title': 'बिजली खपत ट्रैकर',
+      'view.usage-tracker.subtitle': 'दैनिक/मासिक मीटर रीडिंग दर्ज करें या घरेलू उपकरण प्रबंधित करें',
+      'view.bill-estimator.title': 'भारतीय बिजली बिल अनुमानक',
+      'view.bill-estimator.subtitle': 'टेलीस्कोपिक स्लैब या कस्टम फ़्लैट दर से अनुमानित बिल गणना करें',
+      'view.energy-analytics.title': 'ऊर्जा विश्लेषण',
+      'view.energy-analytics.subtitle': 'खपत रुझान, उपकरण हिस्सेदारी, पीक अवधि और असामान्य स्पाइक पहचान',
+      'view.what-if-simulator.title': 'व्हाट-इफ बचत सिम्युलेटर',
+      'view.what-if-simulator.subtitle': 'एसी घंटे और स्टैंडबाय लोड बदलकर मासिक kWh व ₹ बचत देखें',
+      'view.recommendations.title': 'स्मार्ट ऊर्जा सुझाव',
+      'view.recommendations.subtitle': 'भारतीय घरों व हॉस्टल के लिए व्यावहारिक बिजली बचत उपाय',
+      'view.monthly-reports.title': 'मासिक ऊर्जा रिपोर्ट',
+      'view.monthly-reports.subtitle': 'मासिक बिजली खपत सारांश, बिल अनुमान और प्रिंट-रेडी PDF रिपोर्ट'
+    },
+    mr: {
+      'nav.groupCore': 'मुख्य विभाग',
+      'nav.groupInsights': 'नियोजन व अहवाल',
+      'nav.dashboard': 'डॅशबोर्ड',
+      'nav.usageTracker': 'वापर ट्रॅकर',
+      'nav.billEstimator': 'बिल अंदाजक',
+      'nav.energyAnalytics': 'ऊर्जा विश्लेषण',
+      'nav.whatIfSimulator': 'बचत सिम्युलेटर',
+      'nav.recommendations': 'स्मार्ट टिप्स',
+      'nav.monthlyReports': 'मासिक अहवाल',
+      'sidebar.cloudArch': 'क्लाउड आर्किटेक्चर',
+      'sidebar.collapse': 'साइडबार लहान करा',
+      'dash.basisAll': 'सर्व नोंदी',
+      'dash.basisAppliances': 'उपकरणे',
+      'dash.basisLogs': 'वापर नोंदी',
+      'dash.kpiTotalTitle': 'एकूण मासिक वापर',
+      'dash.kpiBillTitle': 'अंदाजित मासिक बिल',
+      'dash.kpiAvgTitle': 'सरासरी दैनिक वापर',
+      'dash.kpiMomTitle': 'मागील महिन्याशी तुलना',
+      'dash.chartHeading': 'चालू महिना विरुद्ध मागील महिना',
+      'dash.insightsHeading': 'प्रमुख ऊर्जा बचत माहिती',
+      'dash.breakdownHeading': 'पारदर्शक गणना तपशील',
+      'tracker.formHeading': 'वीज वापर नोंदवा',
+      'tracker.historyHeading': 'उपकरणे व वापर इतिहास',
+      'bill.heading': 'भारतीय वीज बिल अंदाजक',
+      'bill.statementHeading': 'तपशीलवार बिल विवरण',
+      'analytics.heading': 'ऊर्जा विश्लेषण व वाढ ओळख',
+      'analytics.trendHeading': 'दैनिक वापर कल (kWh)',
+      'analytics.shareHeading': 'उपकरणनिहाय ऊर्जा वाटा',
+      'analytics.peakHeading': 'सर्वाधिक वापराचा कालावधी',
+      'analytics.spikesHeading': 'असामान्य वापर ओळख',
+      'sim.heading': 'व्हॉट-इफ बचत सिम्युलेटर',
+      'tips.heading': 'स्मार्ट ऊर्जा शिफारसी',
+      'reports.heading': 'मासिक ऊर्जा अहवाल',
+      'view.dashboard.title': 'वापरकर्ता डॅशबोर्ड',
+      'view.dashboard.subtitle': 'मासिक वीज वापर, स्लॅब बिल अंदाज आणि प्रमुख बचत उपाय',
+      'view.usage-tracker.title': 'वीज वापर ट्रॅकर',
+      'view.usage-tracker.subtitle': 'दैनिक/मासिक मीटर नोंदी किंवा घरगुती उपकरणे व्यवस्थापित करा',
+      'view.bill-estimator.title': 'भारतीय वीज बिल अंदाजक',
+      'view.bill-estimator.subtitle': 'टेलिस्कोपिक स्लॅब किंवा फ्लॅट दराने अंदाजित मासिक बिल मोजा',
+      'view.energy-analytics.title': 'ऊर्जा विश्लेषण',
+      'view.energy-analytics.subtitle': 'वापराचा कल, उपकरण वाटा, सर्वाधिक वापर वेळ व वाढ ओळख',
+      'view.what-if-simulator.title': 'व्हॉट-इफ बचत सिम्युलेटर',
+      'view.what-if-simulator.subtitle': 'एसी तास व स्टँडबाय लोड कमी करून मासिक kWh आणि ₹ बचत पहा',
+      'view.recommendations.title': 'स्मार्ट ऊर्जा शिफारसी',
+      'view.recommendations.subtitle': 'भारतीय घरे व वसतिगृहांसाठी उपयुक्त वीज बचत उपाय',
+      'view.monthly-reports.title': 'मासिक ऊर्जा अहवाल',
+      'view.monthly-reports.subtitle': 'मासिक वीज वापर सारांश, बिल अंदाज आणि प्रिंट-रेडी PDF अहवाल'
+    }
+  };
+
   const VIEW_META = {
     dashboard: {
       title: 'User Dashboard',
@@ -36,21 +188,22 @@
       subtitle: 'Consumption trends, appliance energy share, peak periods, and spike detection'
     },
     'what-if-simulator': {
-      title: 'What-If Simulator',
-      subtitle: 'Phase 2 Roadmap — Model savings before upgrading appliances or habits'
+      title: 'What-If Savings Simulator',
+      subtitle: 'Adjust appliance hours and standby loads to preview monthly kWh and ₹ savings'
     },
     recommendations: {
       title: 'Smart Recommendations',
-      subtitle: 'Phase 2 Roadmap — Actionable energy-saving checklists ranked by ₹ impact'
+      subtitle: 'Actionable energy-saving checklists ranked by ₹ impact for Indian homes'
     },
     'monthly-reports': {
       title: 'Monthly Reports',
-      subtitle: 'Phase 2 Roadmap — Downloadable monthly statements and CO₂ footprint'
+      subtitle: 'Monthly energy consumption summary, estimated bill, and print-ready PDF view'
     }
   };
 
   const appState = {
     activeView: 'dashboard',
+    language: loadSavedLanguage(),
     dashboardBasis: 'combined', // 'combined' | 'appliances' | 'logs'
     chartType: 'bar',           // 'bar' | 'line'
     entryTab: 'appliance',      // 'appliance' | 'usage-log'
@@ -64,19 +217,28 @@
     confirmClearTimer: null
   };
 
+  function loadSavedLanguage() {
+    try {
+      const saved = localStorage.getItem(LANG_STORAGE_KEY);
+      return saved && I18N_DICTIONARY[saved] ? saved : 'en';
+    } catch (err) {
+      return 'en';
+    }
+  }
+
   // ---- Initialization ----
 
   document.addEventListener('DOMContentLoaded', () => {
     populateAppliancePresets();
-//    populateStateTariffPresets();
+    populateStateTariffPresets();
     setDefaultLogDate();
+    bindLanguageSwitcher();
     bindNavigationEvents();
     bindSidebarEvents();
     bindAuthModalEvents();
     bindDashboardEvents();
     bindTrackerEvents();
-//    bindBillEstimatorEvents();
-//    bindEnergyAnalyticsEvents();
+    bindBillEstimatorEvents();
 
     // Support direct hash navigation if valid
     const initialHash = (window.location.hash || '').replace('#', '');
@@ -87,6 +249,7 @@
     renderSessionHeader();
     switchView(appState.activeView, false);
     refreshAll();
+    applyLanguage(appState.language);
     refreshIcons();
   });
 
@@ -173,11 +336,12 @@
       btn.classList.toggle('hover:bg-slate-800/80', !isActive);
     });
 
+    const dict = I18N_DICTIONARY[appState.language] || I18N_DICTIONARY.en;
     const meta = VIEW_META[viewName] || VIEW_META.dashboard;
     const titleEl = document.getElementById('header-view-title');
     const subEl = document.getElementById('header-view-subtitle');
-    if (titleEl) titleEl.textContent = meta.title;
-    if (subEl) subEl.textContent = meta.subtitle;
+    if (titleEl) titleEl.textContent = dict[`view.${viewName}.title`] || meta.title;
+    if (subEl) subEl.textContent = dict[`view.${viewName}.subtitle`] || meta.subtitle;
 
     if (updateHash) {
       history.replaceState(null, '', `#${viewName}`);
@@ -189,12 +353,69 @@
       renderBillEstimator();
     } else if (viewName === 'energy-analytics') {
       renderEnergyAnalytics();
+    } else if (viewName === 'what-if-simulator' && typeof window.renderWhatIfSimulator === 'function') {
+      window.renderWhatIfSimulator();
+    } else if (viewName === 'recommendations' && typeof window.renderSmartRecommendations === 'function') {
+      window.renderSmartRecommendations();
+    } else if (viewName === 'monthly-reports' && typeof window.renderMonthlyReports === 'function') {
+      window.renderMonthlyReports();
     }
   }
 
-  function isUpcomingView(viewName) {
-    return !['dashboard', 'usage-tracker', 'bill-estimator', 'energy-analytics'].includes(viewName);
+  function isUpcomingView() {
+    return false;
   }
+
+  // ---- Language Switcher (EN | हिंदी | मराठी) ----
+
+  function bindLanguageSwitcher() {
+    document.querySelectorAll('.lang-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const lang = btn.getAttribute('data-lang') || 'en';
+        applyLanguage(lang);
+      });
+    });
+  }
+
+  function applyLanguage(lang) {
+    const activeLang = I18N_DICTIONARY[lang] ? lang : 'en';
+    appState.language = activeLang;
+
+    try {
+      localStorage.setItem(LANG_STORAGE_KEY, activeLang);
+    } catch (err) {
+      console.warn('[EcoTrack I18N] Could not persist language:', err);
+    }
+
+    const dict = I18N_DICTIONARY[activeLang];
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const key = el.getAttribute('data-i18n');
+      if (dict[key]) {
+        el.textContent = dict[key];
+      }
+    });
+
+    // Update header title & subtitle for current view
+    const titleEl = document.getElementById('header-view-title');
+    const subEl = document.getElementById('header-view-subtitle');
+    const meta = VIEW_META[appState.activeView] || VIEW_META.dashboard;
+    if (titleEl) titleEl.textContent = dict[`view.${appState.activeView}.title`] || meta.title;
+    if (subEl) subEl.textContent = dict[`view.${appState.activeView}.subtitle`] || meta.subtitle;
+
+    // Update active pill styles
+    document.querySelectorAll('.lang-btn').forEach((btn) => {
+      const isSelected = btn.getAttribute('data-lang') === activeLang;
+      btn.classList.toggle('bg-emerald-600', isSelected);
+      btn.classList.toggle('text-white', isSelected);
+      btn.classList.toggle('font-semibold', isSelected);
+      btn.classList.toggle('text-slate-300', !isSelected);
+      btn.classList.toggle('font-medium', !isSelected);
+    });
+  }
+
+  window.EcoTrack.applyLanguage = function () {
+    applyLanguage(appState.language);
+  };
 
   function bindSidebarEvents() {
     const sidebar = document.getElementById('sidebar');
@@ -1024,21 +1245,288 @@
     refreshIcons();
   }
 
-  function refreshPlaceholderSnippets() {
+  // ---- Bill Estimator (View 3) ----
+
+  function populateStateTariffPresets() {
+    const select = document.getElementById('bill-state-preset');
+    if (!select || !Array.isArray(SampleData.STATE_TARIFF_PRESETS)) return;
+    select.innerHTML = '';
+    SampleData.STATE_TARIFF_PRESETS.forEach((preset) => {
+      const opt = document.createElement('option');
+      opt.value = preset.id;
+      opt.textContent = preset.name;
+      select.appendChild(opt);
+    });
+  }
+
+  function bindBillEstimatorEvents() {
+    const form = document.getElementById('bill-estimator-form');
+    const loadTrackedBtn = document.getElementById('bill-load-tracked-btn');
+    const presetSelect = document.getElementById('bill-state-preset');
+    const resetSlabsBtn = document.getElementById('bill-reset-slabs-btn');
+
+    document.querySelectorAll('.bill-mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-bill-mode') === 'flat' ? 'flat' : 'telescopic';
+        const cfg = StorageService.loadBillConfig();
+        cfg.mode = mode;
+        StorageService.saveBillConfig(cfg);
+        syncBillFormFromConfig(cfg);
+        calculateAndRenderBill(false);
+      });
+    });
+
+    if (loadTrackedBtn) {
+      loadTrackedBtn.addEventListener('click', () => {
+        const metrics = StorageService.getDashboardMetrics('combined');
+        const unitsInput = document.getElementById('bill-units');
+        if (unitsInput) unitsInput.value = metrics.totalMonthlyKwh.toFixed(1);
+        calculateAndRenderBill(false);
+        showToast(`Loaded ${metrics.totalMonthlyKwh.toFixed(1)} kWh from Usage Tracker`);
+      });
+    }
+
+    if (presetSelect) {
+      presetSelect.addEventListener('change', () => {
+        const preset = (SampleData.STATE_TARIFF_PRESETS || []).find((p) => p.id === presetSelect.value);
+        if (!preset) return;
+        preset.slabs.forEach((rate, idx) => {
+          const input = document.getElementById(`slab-rate-${idx}`);
+          if (input) input.value = rate.toFixed(2);
+        });
+        const fixedEl = document.getElementById('bill-tel-fixed');
+        const dutyEl = document.getElementById('bill-tel-duty');
+        if (fixedEl) fixedEl.value = String(preset.fixedCharge);
+        if (dutyEl) dutyEl.value = String(preset.dutyPercent);
+        calculateAndRenderBill(false);
+      });
+    }
+
+    if (resetSlabsBtn) {
+      resetSlabsBtn.addEventListener('click', () => {
+        const defaults = StorageService.resetBillConfig();
+        const metrics = StorageService.getDashboardMetrics('combined');
+        defaults.units = metrics.totalMonthlyKwh;
+        StorageService.saveBillConfig(defaults);
+        syncBillFormFromConfig(defaults);
+        calculateAndRenderBill(false);
+        showToast('Reset slab rates to Indian domestic defaults', 'info');
+      });
+    }
+
+    if (form) {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        calculateAndRenderBill(true);
+      });
+
+      form.addEventListener('input', () => {
+        calculateAndRenderBill(false);
+      });
+    }
+  }
+
+  function syncBillFormFromConfig(cfg) {
+    appState.billMode = cfg.mode === 'flat' ? 'flat' : 'telescopic';
+    const isFlat = appState.billMode === 'flat';
+
+    const telPanel = document.getElementById('bill-telescopic-panel');
+    const flatPanel = document.getElementById('bill-flat-panel');
+    if (telPanel) telPanel.classList.toggle('hidden', isFlat);
+    if (flatPanel) flatPanel.classList.toggle('hidden', !isFlat);
+
+    document.querySelectorAll('.bill-mode-btn').forEach((btn) => {
+      const active = btn.getAttribute('data-bill-mode') === appState.billMode;
+      setTabStyles(btn, active);
+    });
+
+    const unitsEl = document.getElementById('bill-units');
+    if (unitsEl && cfg.units !== null && cfg.units !== undefined) {
+      unitsEl.value = String(Number(cfg.units).toFixed(1));
+    }
+
+    const presetEl = document.getElementById('bill-state-preset');
+    if (presetEl && cfg.presetId) presetEl.value = cfg.presetId;
+
+    (cfg.slabRates || []).forEach((rate, idx) => {
+      const input = document.getElementById(`slab-rate-${idx}`);
+      if (input) input.value = String(rate);
+    });
+
+    const telFixed = document.getElementById('bill-tel-fixed');
+    const telDuty = document.getElementById('bill-tel-duty');
+    if (telFixed) telFixed.value = String(cfg.telescopicFixedCharge ?? 110);
+    if (telDuty) telDuty.value = String(cfg.telescopicDutyPercent ?? 5);
+
+    const flatRate = document.getElementById('bill-flat-rate');
+    const flatFixed = document.getElementById('bill-flat-fixed');
+    const flatDuty = document.getElementById('bill-flat-duty');
+    if (flatRate) flatRate.value = String(cfg.flatRate ?? 6.5);
+    if (flatFixed) flatFixed.value = String(cfg.flatFixedCharge ?? 100);
+    if (flatDuty) flatDuty.value = String(cfg.flatDutyPercent ?? 0);
+  }
+
+  function renderBillEstimator() {
     const metrics = StorageService.getDashboardMetrics('combined');
-    document.querySelectorAll('.placeholder-live-kwh').forEach((el) => {
-      el.textContent = `${metrics.totalMonthlyKwh.toFixed(1)} kWh`;
-    });
-    document.querySelectorAll('.placeholder-live-count').forEach((el) => {
-      el.textContent = String(metrics.totalItemsCount);
-    });
+    const hintEl = document.getElementById('bill-tracked-hint');
+    if (hintEl) {
+      hintEl.textContent = `Current tracked monthly total: ${metrics.totalMonthlyKwh.toFixed(1)} kWh`;
+    }
+
+    const cfg = StorageService.loadBillConfig();
+    if (cfg.units === null || cfg.units === undefined) {
+      cfg.units = metrics.totalMonthlyKwh;
+      StorageService.saveBillConfig(cfg);
+    }
+
+    syncBillFormFromConfig(cfg);
+    calculateAndRenderBill(false);
+    refreshIcons();
+  }
+
+  function calculateAndRenderBill(fromSubmit) {
+    const errorEl = document.getElementById('bill-form-error');
+    const hideError = () => errorEl && errorEl.classList.add('hidden');
+    const showError = (msg) => {
+      if (!errorEl) return;
+      errorEl.textContent = msg;
+      errorEl.classList.remove('hidden');
+    };
+    hideError();
+
+    const unitsRaw = document.getElementById('bill-units')?.value;
+    const units = Number(unitsRaw);
+    if (unitsRaw === '' || !Number.isFinite(units) || units < 0 || units > 50000) {
+      if (fromSubmit) showError('Please enter valid consumption units between 0 and 50,000 kWh.');
+      return;
+    }
+
+    const isFlat = appState.billMode === 'flat';
+    let billResult = null;
+    const cfg = StorageService.loadBillConfig();
+    cfg.mode = appState.billMode;
+    cfg.units = units;
+
+    if (isFlat) {
+      const flatRate = Number(document.getElementById('bill-flat-rate')?.value);
+      const flatFixed = Number(document.getElementById('bill-flat-fixed')?.value);
+      const flatDuty = Number(document.getElementById('bill-flat-duty')?.value);
+
+      if (!Number.isFinite(flatRate) || flatRate < 0 || !Number.isFinite(flatFixed) || flatFixed < 0 || !Number.isFinite(flatDuty) || flatDuty < 0 || flatDuty > 50) {
+        if (fromSubmit) showError('Rates and fixed charges cannot be negative, and electricity duty must be 0–50%.');
+        return;
+      }
+
+      cfg.flatRate = flatRate;
+      cfg.flatFixedCharge = flatFixed;
+      cfg.flatDutyPercent = flatDuty;
+      StorageService.saveBillConfig(cfg);
+
+      billResult = Formulas.calculateDetailedBill({
+        mode: 'flat',
+        units,
+        flatRate,
+        fixedCharge: flatFixed,
+        dutyPercent: flatDuty
+      });
+    } else {
+      const slabRates = [0, 1, 2, 3].map((idx) => Number(document.getElementById(`slab-rate-${idx}`)?.value));
+      const telFixed = Number(document.getElementById('bill-tel-fixed')?.value);
+      const telDuty = Number(document.getElementById('bill-tel-duty')?.value);
+
+      if (slabRates.some((r) => !Number.isFinite(r) || r < 0) || !Number.isFinite(telFixed) || telFixed < 0 || !Number.isFinite(telDuty) || telDuty < 0 || telDuty > 50) {
+        if (fromSubmit) showError('All slab rates and fixed charges must be ≥ 0, and duty must be 0–50%.');
+        return;
+      }
+
+      cfg.presetId = document.getElementById('bill-state-preset')?.value || 'default-india';
+      cfg.slabRates = slabRates;
+      cfg.telescopicFixedCharge = telFixed;
+      cfg.telescopicDutyPercent = telDuty;
+      StorageService.saveBillConfig(cfg);
+
+      billResult = Formulas.calculateDetailedBill({
+        mode: 'telescopic',
+        units,
+        slabRates,
+        fixedCharge: telFixed,
+        dutyPercent: telDuty
+      });
+    }
+
+    const modeBadge = document.getElementById('bill-output-mode-badge');
+    const unitsLabel = document.getElementById('bill-output-units-label');
+    const totalEl = document.getElementById('bill-output-total');
+    const effEl = document.getElementById('bill-output-effective');
+    const tbody = document.getElementById('bill-breakdown-tbody');
+    const sumEnergy = document.getElementById('bill-summary-energy');
+    const sumFixed = document.getElementById('bill-summary-fixed');
+    const sumDuty = document.getElementById('bill-summary-duty');
+
+    if (modeBadge) modeBadge.textContent = isFlat ? 'Custom Flat Rate Mode' : 'Indian Telescopic Slab Mode';
+    if (unitsLabel) unitsLabel.textContent = `${billResult.units.toFixed(1)} units billed`;
+    if (totalEl) totalEl.textContent = `₹${formatINR(billResult.totalRupees)}`;
+    if (effEl) effEl.textContent = `₹${billResult.effectiveRate.toFixed(2)} / unit effective`;
+    if (sumEnergy) sumEnergy.textContent = `₹${billResult.energyCharges.toFixed(2)}`;
+    if (sumFixed) sumFixed.textContent = `₹${billResult.fixedCharge.toFixed(2)}`;
+    if (sumDuty) sumDuty.textContent = `₹${billResult.dutyAmount.toFixed(2)}`;
+
+    if (tbody) {
+      const slabRows = billResult.slabs.map((s) => `
+        <tr>
+          <td class="py-2.5 px-3.5 font-medium text-[#0F172A]">${escapeHtml(s.label)}</td>
+          <td class="py-2.5 px-3 text-right text-slate-600">${s.units.toFixed(1)} kWh</td>
+          <td class="py-2.5 px-3 text-right text-slate-600">₹${s.rate.toFixed(2)}</td>
+          <td class="py-2.5 px-3.5 text-right font-semibold text-[#0F172A]">₹${s.cost.toFixed(2)}</td>
+        </tr>
+      `).join('');
+
+      const fixedRow = `
+        <tr class="bg-slate-50/60">
+          <td class="py-2.5 px-3.5 font-medium text-slate-700">Fixed Meter / Demand Charge</td>
+          <td class="py-2.5 px-3 text-right text-slate-500">Monthly</td>
+          <td class="py-2.5 px-3 text-right text-slate-500">—</td>
+          <td class="py-2.5 px-3.5 text-right font-semibold text-[#0F172A]">₹${billResult.fixedCharge.toFixed(2)}</td>
+        </tr>
+      `;
+
+      const dutyRow = `
+        <tr class="bg-slate-50/60">
+          <td class="py-2.5 px-3.5 font-medium text-slate-700">Electricity Duty (${billResult.dutyPercent}%)</td>
+          <td class="py-2.5 px-3 text-right text-slate-500">₹${billResult.energyCharges.toFixed(2)}</td>
+          <td class="py-2.5 px-3 text-right text-slate-500">${billResult.dutyPercent}%</td>
+          <td class="py-2.5 px-3.5 text-right font-semibold text-[#0F172A]">₹${billResult.dutyAmount.toFixed(2)}</td>
+        </tr>
+      `;
+
+      const totalRow = `
+        <tr class="bg-emerald-50/70 border-t-2 border-emerald-200">
+          <td class="py-3 px-3.5 font-bold text-emerald-950" colspan="3">Final Estimated Payable (Rounded)</td>
+          <td class="py-3 px-3.5 text-right font-bold text-emerald-700">₹${formatINR(billResult.totalRupees)}</td>
+        </tr>
+      `;
+
+      tbody.innerHTML = (slabRows || `
+        <tr>
+          <td colspan="4" class="py-4 px-3.5 text-center text-slate-500">Enter units above 0 kWh to compute energy charges.</td>
+        </tr>
+      `) + fixedRow + dutyRow + totalRow;
+    }
+
+    if (fromSubmit) {
+      showToast(`Estimated bill: ₹${formatINR(billResult.totalRupees)}`);
+    }
   }
 
   function refreshAll() {
     renderDashboard();
     renderTrackerStats();
     renderHistoryTable();
-    refreshPlaceholderSnippets();
+    if (appState.activeView === 'bill-estimator') renderBillEstimator();
+    if (appState.activeView === 'energy-analytics' && typeof window.renderEnergyAnalytics === 'function') window.renderEnergyAnalytics();
+    if (appState.activeView === 'what-if-simulator' && typeof window.renderWhatIfSimulator === 'function') window.renderWhatIfSimulator();
+    if (appState.activeView === 'recommendations' && typeof window.renderSmartRecommendations === 'function') window.renderSmartRecommendations();
+    if (appState.activeView === 'monthly-reports' && typeof window.renderMonthlyReports === 'function') window.renderMonthlyReports();
   }
 })();
 
@@ -1054,13 +1542,14 @@ function bindEnergyAnalyticsEvents() {
   section.addEventListener('click', (e) => {
     const btn = e.target.closest('button');
     if (!btn) return;
-    const label = btn.textContent.trim().toLowerCase();
+    const tf = btn.getAttribute('data-analytics-timeframe');
+    const share = btn.getAttribute('data-share-chart');
 
-    if (label === 'daily' || label === 'weekly' || label === 'monthly') {
-      section.dataset.range = label;
+    if (tf === 'daily' || tf === 'weekly' || tf === 'monthly') {
+      section.dataset.range = tf;
       renderEnergyAnalytics();
-    } else if (label === 'doughnut' || label === 'bar') {
-      section.dataset.shareType = label;
+    } else if (share === 'doughnut' || share === 'bar') {
+      section.dataset.shareType = share;
       renderEnergyAnalytics();
     }
   });
@@ -1075,26 +1564,74 @@ function renderEnergyAnalytics() {
 
   const range = section.dataset.range || 'daily';
   const shareType = section.dataset.shareType || 'doughnut';
-  const baseDaily = 366.1 / 30;
-  const factor = range === 'weekly' ? 7 : range === 'monthly' ? 30 : 1;
-  const avg = (baseDaily * factor).toFixed(2);
-  const spike = (baseDaily * factor * 1.25).toFixed(2);
+  const storage = window.EcoTrack && window.EcoTrack.StorageService;
+  const analytics = storage && typeof storage.getAnalyticsMetrics === 'function'
+    ? storage.getAnalyticsMetrics(range)
+    : null;
+
+  const avg = analytics ? analytics.rollingDailyAverage.toFixed(2) : (366.1 / 30).toFixed(2);
+  const spike = analytics ? analytics.spikeThreshold.toFixed(2) : ((366.1 / 30) * 1.25).toFixed(2);
 
   // Update Rolling Summary
   const summaryEl = document.getElementById('analytics-rolling-summary');
   if (summaryEl) {
-    summaryEl.textContent = `Rolling ${range} avg: ${avg} kWh • Spike alert threshold (>25%): ${spike} kWh`;
+    summaryEl.textContent = `Rolling daily avg: ${avg} kWh/day • Spike alert threshold (>25%): ${spike} kWh/day`;
   }
 
-  // Highlight active toggle buttons (simple visual feedback)
-  section.querySelectorAll('button').forEach((btn) => {
-    const text = btn.textContent.trim().toLowerCase();
-    const isActive = text === range || text === shareType;
+  // Highlight active toggle buttons
+  section.querySelectorAll('.analytics-tf-btn').forEach((btn) => {
+    const isActive = btn.getAttribute('data-analytics-timeframe') === range;
     btn.classList.toggle('bg-white', isActive);
     btn.classList.toggle('shadow-sm', isActive);
     btn.classList.toggle('font-semibold', isActive);
-    btn.classList.toggle('text-slate-900', isActive);
+    btn.classList.toggle('text-[#0F172A]', isActive);
+    btn.classList.toggle('text-slate-600', !isActive);
   });
+  section.querySelectorAll('.share-chart-btn').forEach((btn) => {
+    const isActive = btn.getAttribute('data-share-chart') === shareType;
+    btn.classList.toggle('bg-white', isActive);
+    btn.classList.toggle('shadow-sm', isActive);
+    btn.classList.toggle('font-semibold', isActive);
+    btn.classList.toggle('text-[#0F172A]', isActive);
+    btn.classList.toggle('text-slate-600', !isActive);
+  });
+
+  // Render Peak & Unusual Usage Insights Panels
+  const peakEl = document.getElementById('analytics-peak-content');
+  if (peakEl && analytics) {
+    peakEl.innerHTML = `
+      <div class="rounded-xl bg-slate-50 border border-slate-200 p-4">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">Highest Period (${range})</span>
+        <p class="text-sm font-bold text-[#0F172A] mt-0.5">${analytics.peakPeriod.label} — ${analytics.peakPeriod.value} kWh</p>
+      </div>
+      <div class="rounded-xl bg-emerald-50/70 border border-emerald-200 p-4">
+        <p class="text-xs font-bold text-emerald-900">${analytics.peakPeriod.windowTitle}</p>
+        <p class="text-xs text-emerald-900/90 mt-1 leading-relaxed">${analytics.peakPeriod.windowDesc}</p>
+      </div>
+    `;
+  }
+
+  const spikesEl = document.getElementById('analytics-spikes-content');
+  if (spikesEl && analytics) {
+    if (analytics.unusualUsages.length === 0) {
+      spikesEl.innerHTML = `
+        <div class="rounded-xl bg-emerald-50/70 border border-emerald-200 p-4">
+          <p class="text-xs font-bold text-emerald-900">No unusual usage spikes detected</p>
+          <p class="text-xs text-emerald-800 mt-1">All logged days remain within 25% of your ${analytics.rollingDailyAverage.toFixed(1)} kWh/day rolling average.</p>
+        </div>
+      `;
+    } else {
+      spikesEl.innerHTML = analytics.unusualUsages.slice(0, 4).map((u) => `
+        <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-3.5 space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-[#0F172A]">${u.date} — ${u.dayKwh.toFixed(1)} kWh</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">+${u.percentAbove}% vs avg</span>
+          </div>
+          <p class="text-xs text-amber-900/90 leading-relaxed">${u.reason}</p>
+        </div>
+      `).join('');
+    }
+  }
 
   if (typeof Chart === 'undefined') return;
   const canvases = section.querySelectorAll('canvas');
@@ -1102,37 +1639,57 @@ function renderEnergyAnalytics() {
   // 1. Daily / Weekly / Monthly Consumption Trend Chart
   if (canvases[0]) {
     if (energyTrendChartInstance) energyTrendChartInstance.destroy();
-    const labels =
-      range === 'weekly'
+    const labels = analytics
+      ? analytics.trendLabels
+      : range === 'weekly'
         ? ['Wk 1', 'Wk 2', 'Wk 3', 'Wk 4']
         : range === 'monthly'
-        ? ['Sep', 'Oct', 'Nov', 'Dec']
-        : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    const data =
-      range === 'weekly'
+          ? ['Sep', 'Oct', 'Nov', 'Dec']
+          : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const data = analytics
+      ? analytics.currentSeries
+      : range === 'weekly'
         ? [88, 95, 91, 92.1]
         : range === 'monthly'
-        ? [340, 390, 355, 366.1]
-        : [11.2, 12.8, 10.9, 15.6, 12.1, 13.4, 11.8];
+          ? [340, 390, 355, 366.1]
+          : [11.2, 12.8, 10.9, 15.6, 12.1, 13.4, 11.8];
+    const histData = analytics ? analytics.historicalSeries : null;
+
+    const datasets = [
+      {
+        label: `Usage (${range}, kWh)`,
+        data,
+        borderColor: '#10b981',
+        backgroundColor: 'rgba(16, 185, 129, 0.12)',
+        fill: true,
+        tension: 0.35
+      }
+    ];
+    if (histData) {
+      datasets.push({
+        label: analytics.periodComparisonLabel,
+        data: histData,
+        borderColor: '#64748b',
+        borderDash: [5, 4],
+        fill: false,
+        tension: 0.35
+      });
+    }
 
     energyTrendChartInstance = new Chart(canvases[0], {
       type: 'line',
-      data: {
-        labels,
-        datasets: [
-          {
-            label: `Usage (${range}, kWh)`,
-            data,
-            borderColor: '#10b981',
-            backgroundColor: 'rgba(16, 185, 129, 0.12)',
-            fill: true,
-            tension: 0.35
-          }
-        ]
-      },
+      data: { labels, datasets },
       options: {
         responsive: true,
-        maintainAspectRatio: false
+        maintainAspectRatio: false,
+        scales: {
+          x: {
+            ticks: { maxTicksLimit: 10 }
+          },
+          y: {
+            beginAtZero: true
+          }
+        }
       }
     });
   }
@@ -1140,15 +1697,19 @@ function renderEnergyAnalytics() {
   // 2. Appliance Energy Share Chart (Doughnut / Bar)
   if (canvases[1]) {
     if (applianceShareChartInstance) applianceShareChartInstance.destroy();
+    const shares = analytics && analytics.applianceShares.length ? analytics.applianceShares : null;
+    const shareLabels = shares ? shares.map((s) => s.name) : ['AC', 'Fridge', 'Geyser', 'Washing Machine', 'Lights & Fans', 'Other'];
+    const shareData = shares ? shares.map((s) => s.monthlyKwh) : [145, 62, 48, 34, 47.6, 29.5];
+
     applianceShareChartInstance = new Chart(canvases[1], {
       type: shareType,
       data: {
-        labels: ['AC', 'Fridge', 'Geyser', 'Washing Machine', 'Lights & Fans', 'Other'],
+        labels: shareLabels,
         datasets: [
           {
             label: 'Monthly Share (kWh)',
-            data: [145, 62, 48, 34, 47.6, 29.5],
-            backgroundColor: ['#10b981', '#0ea5e9', '#f59e0b', '#8b5cf6', '#64748b', '#cbd5e1'],
+            data: shareData,
+            backgroundColor: ['#10b981', '#0ea5e9', '#f59e0b', '#8b5cf6', '#64748b', '#14b8a6', '#cbd5e1'],
             borderWidth: 1
           }
         ]
@@ -1166,8 +1727,7 @@ function renderEnergyAnalytics() {
   }
 }
 
-// ---- Phase 3 Zero-Build Views ----
-function getPhase3Container(candidates) {
+function getSectionContainer(candidates) {
   for (const selector of candidates) {
     const el = document.querySelector(selector);
     if (el) return el;
@@ -1176,7 +1736,7 @@ function getPhase3Container(candidates) {
 }
 
 function renderWhatIfSimulator() {
-  const section = getPhase3Container([
+  const section = getSectionContainer([
     '#view-what-if-simulator',
     '[data-view="what-if-simulator"]',
     '#view-simulator',
@@ -1184,22 +1744,25 @@ function renderWhatIfSimulator() {
   ]);
   if (!section) return;
 
-  const baseKwh = 366.1;
+  const storage = window.EcoTrack && window.EcoTrack.StorageService;
+  const metrics = storage ? storage.getDashboardMetrics('combined') : null;
+  const baseKwh = metrics ? metrics.totalMonthlyKwh : 366.1;
   const rate = 7.4; // ₹/kWh approximate blend
+
   section.innerHTML = `
-    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+    <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-4">
       <div>
-        <h2 class="text-lg font-bold text-slate-900">What-If Savings Simulator</h2>
-        <p class="text-xs text-slate-500">Adjust AC hours or LED/standby reduction to preview monthly savings.</p>
+        <h2 data-i18n="sim.heading" class="text-lg font-bold text-[#0F172A]">What-If Savings Simulator</h2>
+        <p class="text-xs text-slate-500">Adjust daily AC hours or standby/phantom load trim to preview monthly kWh and rupee savings.</p>
       </div>
       <div class="grid sm:grid-cols-2 gap-4">
         <label class="block text-sm font-medium text-slate-700">
           AC Daily Reduction (hours): <span id="sim-ac-val" class="font-bold text-emerald-600">2h</span>
-          <input id="sim-ac-range" type="range" min="0" max="6" step="1" value="2" class="w-full mt-2">
+          <input id="sim-ac-range" type="range" min="0" max="6" step="1" value="2" class="w-full mt-2 accent-emerald-600">
         </label>
         <label class="block text-sm font-medium text-slate-700">
           Standby &amp; Load Trim (%): <span id="sim-trim-val" class="font-bold text-emerald-600">10%</span>
-          <input id="sim-trim-range" type="range" min="0" max="30" step="5" value="10" class="w-full mt-2">
+          <input id="sim-trim-range" type="range" min="0" max="30" step="5" value="10" class="w-full mt-2 accent-emerald-600">
         </label>
       </div>
       <div id="sim-output" class="rounded-xl bg-emerald-50 border border-emerald-200 p-4 text-sm text-slate-800"></div>
@@ -1217,19 +1780,22 @@ function renderWhatIfSimulator() {
     const savedKwh = Math.min(baseKwh * 0.6, acHours * 1.2 * 30 + (baseKwh * trimPct) / 100);
     const newKwh = Math.max(0, baseKwh - savedKwh);
     const savedRs = Math.round(savedKwh * rate);
+    const co2SavedKg = (savedKwh * 0.82).toFixed(1);
     section.querySelector('#sim-output').innerHTML = `
-      Projected Usage: <strong>${newKwh.toFixed(1)} kWh</strong> (down from ${baseKwh} kWh) •
-      Estimated Savings: <strong class="text-emerald-700">₹${savedRs.toLocaleString('en-IN')}/month</strong>
+      Projected Usage: <strong>${newKwh.toFixed(1)} kWh</strong> (down from ${baseKwh.toFixed(1)} kWh) •
+      Estimated Savings: <strong class="text-emerald-700">₹${savedRs.toLocaleString('en-IN')}/month</strong> •
+      CO₂ Reduction: <strong>${co2SavedKg} kg</strong>
     `;
   };
 
   acRange.addEventListener('input', updateSim);
   trimRange.addEventListener('input', updateSim);
   updateSim();
+  if (window.EcoTrack && window.EcoTrack.applyLanguage) window.EcoTrack.applyLanguage();
 }
 
 function renderSmartRecommendations() {
-  const section = getPhase3Container([
+  const section = getSectionContainer([
     '#view-recommendations',
     '[data-view="recommendations"]',
     '#view-smart-recommendations',
@@ -1246,20 +1812,27 @@ function renderSmartRecommendations() {
   ];
 
   section.innerHTML = `
-    <div class="grid md:grid-cols-3 gap-4">
-      ${tips.map((t) => `
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-2">
-          <span class="inline-block text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">${t.impact}</span>
-          <h3 class="text-base font-bold text-slate-900">${t.title}</h3>
-          <p class="text-sm text-slate-600">${t.note}</p>
-        </div>
-      `).join('')}
+    <div class="space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <h2 data-i18n="tips.heading" class="text-lg font-bold text-[#0F172A]">Smart Energy Recommendations</h2>
+        <p class="text-xs text-slate-500 mt-0.5">Practical, high-impact energy-saving tips tailored for Indian households, hostels, and shared apartments.</p>
+      </div>
+      <div class="grid md:grid-cols-3 gap-4">
+        ${tips.map((t) => `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-2">
+            <span class="inline-block text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">${t.impact}</span>
+            <h3 class="text-base font-bold text-[#0F172A]">${t.title}</h3>
+            <p class="text-sm text-slate-600">${t.note}</p>
+          </div>
+        `).join('')}
+      </div>
     </div>
   `;
+  if (window.EcoTrack && window.EcoTrack.applyLanguage) window.EcoTrack.applyLanguage();
 }
 
 function renderMonthlyReports() {
-  const section = getPhase3Container([
+  const section = getSectionContainer([
     '#view-monthly-reports',
     '[data-view="monthly-reports"]',
     '#view-reports',
@@ -1267,40 +1840,48 @@ function renderMonthlyReports() {
   ]);
   if (!section) return;
 
+  const storage = window.EcoTrack && window.EcoTrack.StorageService;
+  const metrics = storage ? storage.getDashboardMetrics('combined') : null;
+  const analytics = storage && typeof storage.getAnalyticsMetrics === 'function' ? storage.getAnalyticsMetrics('daily') : null;
+  const totalKwh = metrics ? metrics.totalMonthlyKwh.toFixed(1) : '366.1';
+  const estBill = metrics ? metrics.estimatedBill.totalRupees.toLocaleString('en-IN') : '2,712';
+  const spikeThreshold = analytics ? analytics.spikeThreshold.toFixed(2) : '15.25';
+
   section.innerHTML = `
-    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+    <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-lg font-bold text-slate-900">Monthly Energy Report</h2>
-          <p class="text-xs text-slate-500">2BHK Urban Apartment (Bengaluru) — Demo Snapshot</p>
+          <h2 data-i18n="reports.heading" class="text-lg font-bold text-[#0F172A]">Monthly Energy Report</h2>
+          <p class="text-xs text-slate-500">Live tracked summary &amp; print-ready statement (India Grid Factor: 0.82 kg CO₂/kWh)</p>
         </div>
-        <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-sm font-medium hover:bg-slate-800">
+        <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-[#0F172A] text-white text-sm font-medium hover:bg-slate-800">
           Print / Save PDF
         </button>
       </div>
       <div class="grid sm:grid-cols-3 gap-3 text-sm">
         <div class="rounded-xl bg-slate-50 p-3.5 border border-slate-200">
           <div class="text-slate-500">Total Usage</div>
-          <div class="text-xl font-bold text-slate-900">366.1 kWh</div>
+          <div class="text-xl font-bold text-[#0F172A]">${totalKwh} kWh</div>
         </div>
         <div class="rounded-xl bg-slate-50 p-3.5 border border-slate-200">
           <div class="text-slate-500">Estimated Bill</div>
-          <div class="text-xl font-bold text-slate-900">₹2,712</div>
+          <div class="text-xl font-bold text-[#0F172A]">₹${estBill}</div>
         </div>
         <div class="rounded-xl bg-slate-50 p-3.5 border border-slate-200">
           <div class="text-slate-500">Spike Threshold (&gt;25%)</div>
-          <div class="text-xl font-bold text-slate-900">15.25 kWh/day</div>
+          <div class="text-xl font-bold text-[#0F172A]">${spikeThreshold} kWh/day</div>
         </div>
       </div>
     </div>
   `;
+  if (window.EcoTrack && window.EcoTrack.applyLanguage) window.EcoTrack.applyLanguage();
 }
 
-// Hook Phase 3 views into sidebar clicks without breaking existing navigation
+// Render interactive views on sidebar navigation clicks
 document.addEventListener('click', (e) => {
   const navBtn = e.target.closest('[data-nav]');
   if (!navBtn) return;
-  const target = navBtn.dataset.nav;
+  const target = navBtn.dataset.nav || '';
   setTimeout(() => {
     if (target.includes('simulator')) renderWhatIfSimulator();
     if (target.includes('recommend') || target.includes('tips')) renderSmartRecommendations();
